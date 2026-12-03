@@ -130,6 +130,13 @@ if [ -z "${DATABASE_URL:-}" ] || [[ "${DATABASE_URL:-}" == file:* ]]; then
                 "$HOME/.pgwork/start-pg.sh" || true
                 export DATABASE_URL="postgres://postgres@localhost:5432/receipt"
                 echo "[dev.sh] NOTICE: cloud DB credentials unavailable (sandbox reset) - using local Postgres localhost:5432/receipt"
+                if ! echo "select 1" | timeout 5 bash -c 'exec 3<>/dev/tcp/127.0.0.1/5432 && head -c 1 <&3' >/dev/null 2>&1; then true; fi
+                # Self-heal a fresh local cluster: apply migrations + demo seed (both idempotent).
+                (
+                        cd "$PROJECT_DIR"
+                        DATABASE_URL="postgres://postgres@localhost:5432/receipt" bun scripts/migrate.mjs >/dev/null 2>&1 || true
+                        DATABASE_URL="postgres://postgres@localhost:5432/receipt" bun scripts/seed.mjs  >/dev/null 2>&1 || true
+                )
         else
                 echo "[dev.sh] WARNING: no DATABASE_URL and no local Postgres helper; DB-backed API calls will fail"
         fi

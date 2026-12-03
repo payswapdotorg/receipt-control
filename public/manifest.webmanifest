@@ -1,0 +1,13 @@
+{
+  "name": "Receipt Control - Asante Ridge Construction",
+  "short_name": "Receipt Control",
+  "description": "Register purchases, photograph receipts and generate petty cash vouchers - works offline.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1c1917",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

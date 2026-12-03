@@ -115,6 +115,15 @@ trap cleanup EXIT INT TERM
 
 cd "$PROJECT_DIR"
 
+# Override the sandbox-injected stale DATABASE_URL with the Neon Postgres URI.
+if [ -f "$HOME/.secrets/env.sh" ]; then
+        _NEON_URI=$(grep -oP "^export RECEIPT_DATABASE_URL='\K[^']+" "$HOME/.secrets/env.sh" | head -1)
+        if [ -n "$_NEON_URI" ]; then
+                export DATABASE_URL="$_NEON_URI"
+        fi
+fi
+
+
 if ! command -v bun >/dev/null 2>&1; then
 	echo "ERROR: bun is not installed or not in PATH"
 	exit 1
@@ -125,10 +134,6 @@ echo "[BUN] Installing dependencies..."
 bun install
 log_step_end "bun install"
 
-log_step_start "bun run db:push"
-echo "[BUN] Setting up database..."
-bun run db:push
-log_step_end "bun run db:push"
 
 log_step_start "Starting Next.js dev server"
 echo "[BUN] Starting development server..."

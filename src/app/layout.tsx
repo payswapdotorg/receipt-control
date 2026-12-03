@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -14,20 +14,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Infrastructure Console - Live Service Health",
+  title: "Receipt & Expense Control — Asante Ridge Construction",
   description:
-    "Real-time health dashboard for Upstash Redis, Cloudflare R2, LiveKit, Neon, Vercel, Composio, E2B, GitHub, and Resend - with a built-in AI assistant.",
-  keywords: ["infrastructure", "status page", "Next.js", "monitoring", "Upstash", "Cloudflare R2", "LiveKit", "Neon"],
+    "Ghana receipt and expense control system: worker PWA, finance dashboard, audit packs and GRA compliance workflows on one authoritative backend.",
+  keywords: ["receipt control", "expense management", "Ghana", "GRA", "VAT", "petty cash voucher", "audit"],
   authors: [{ name: "payswapdotorg" }],
-  icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
-  },
-  openGraph: {
-    title: "Infrastructure Console",
-    description: "Live health checks across the provisioned cloud stack",
-    siteName: "zcode-app",
-    type: "website",
-  },
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1c1917",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({

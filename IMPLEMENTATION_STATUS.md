@@ -58,3 +58,4 @@ Legend: [x] implemented & verified · [~] implemented, verification limited · [
 3. The audit pack bundles registers and evidence links; evidence files are fetched through authenticated short-lived URLs rather than embedded in the ZIP (keeps storage private by default).
 4. Supervisor scoping is company-wide in v1 (per-project assignment not yet enforced).
 5. Neon free tier hosting chosen for this phase; residency/professional review must precede production payroll-grade use (ADR-002).
+6. Local sandbox dev runs on a local Postgres (embedded) after sandbox resets wiped cloud credentials; production still uses Neon (see RUNBOOK "Sandbox reset recovery").

@@ -1,19 +1,8 @@
 #!/usr/bin/env bun
 // Seed demo data for the Receipt & Expense Control System.
 // Idempotent: skips when the company already exists.
-import { neon } from "@neondatabase/serverless";
 import crypto from "node:crypto";
-import { readFileSync } from "node:fs";
-
-const url = process.env.DATABASE_URL || parseEnv();
-function parseEnv() {
-  try {
-    const line = readFileSync(new URL("../.env", import.meta.url), "utf8").match(/DATABASE_URL='([^']+)'/);
-    return line?.[1];
-  } catch { return undefined; }
-}
-if (!url) { console.error("DATABASE_URL missing"); process.exit(1); }
-const q = neon(url).query.bind(neon(url));
+import q from "./db-client.mjs";
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");

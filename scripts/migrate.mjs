@@ -1,25 +1,17 @@
 #!/usr/bin/env bun
 // Migration runner: applies SQL migration files in order, tracking applied
-// versions in _migrations. Works over the Neon HTTP driver so it runs from
-// restricted networks (no raw TCP required).
-import { neon } from "@neondatabase/serverless";
+// versions in _migrations. Driver is chosen by scripts/db-client.mjs: Neon
+// HTTP driver for *.neon.tech (restricted networks), plain TCP otherwise.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, basename } from "node:path";
-
-const url = process.env.DATABASE_URL;
-if (!url) {
-  console.error("DATABASE_URL is not set");
-  process.exit(1);
-}
-const sql = neon(url);
-const q = sql.query.bind(sql);
+import q from "./db-client.mjs";
 
 // ensure tracking table
-await sql`create table if not exists _migrations (version text primary key, applied_at timestamptz not null default now())`;
+await q("create table if not exists _migrations (version text primary key, applied_at timestamptz not null default now())");
 
 const dir = join(import.meta.dir, "..", "db", "migrations");
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-const applied = new Set((await sql`select version from _migrations`).map((r) => r.version));
+const applied = new Set((await q("select version from _migrations")).map((r) => r.version));
 
 for (const file of files) {
   if (applied.has(basename(file))) {
@@ -40,7 +32,7 @@ for (const file of files) {
     for (const stmt of statements) {
       await q(stmt);
     }
-    await sql`insert into _migrations (version) values (${basename(file)})`;
+    await q("insert into _migrations (version) values ($1)", [basename(file)]);
     console.log(`applied: ${file}`);
   } catch (err) {
     console.error(`FAILED on ${file}: ${err.message}`);

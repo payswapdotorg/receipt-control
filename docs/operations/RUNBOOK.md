@@ -51,3 +51,21 @@ bun scripts/seed.mjs        # idempotent: skips when a company exists
 2. Workers install the PWA: open the site on the phone → "Add to home screen".
 3. Finance creates an MCP key for the ZCode plugin (Keys → new) and stores it
    in the plugin settings on the reviewer's machine.
+
+## Sandbox reset recovery (local dev)
+The sandbox periodically resets; `~/.secrets` (RECEIPT_DATABASE_URL, NEON_API_KEY,
+VERCEL_TOKEN, R2 keys, OPENROUTER_API_KEY, RESEND_API_KEY) is wiped. Production is
+unaffected (env vars live in Vercel/Neon/R2 server-side). Until secrets are
+re-provisioned, local development falls back to a local Postgres:
+
+1. `~/.pgwork/start-pg.sh` starts embedded Postgres (TCP :5432, data at ~/.pgdata).
+2. `.zscripts/dev.sh` picks the DB: Neon URI from `~/.secrets/env.sh` when set,
+   else `postgres://postgres@localhost:5432/receipt` (loud NOTICE printed).
+3. `DATABASE_URL=... bun scripts/migrate.mjs && bun scripts/seed.mjs` — both scripts
+   now use `scripts/db-client.mjs`, which selects the Neon HTTP driver for
+   `*.neon.tech` hosts and plain TCP otherwise.
+4. `src/lib/db.ts` applies the same rule at runtime; production behavior is
+   unchanged (Neon HTTP driver).
+5. Re-provision by editing `~/.secrets/env.sh` (scaffold present) — the Neon URI
+   can be re-created from a Neon branch restore if the original endpoint/password
+   is unrecoverable; Vercel env vars remain the source of truth for production.

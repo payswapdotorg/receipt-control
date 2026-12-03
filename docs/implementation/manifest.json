@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project": "receipt-control",
+  "generated": "2026-12-03",
+  "requirements": [
+    { "id": "F-1", "description": "Immutable internal transaction ID, offline-generatable, collision-resistant, independent of supplier invoice number", "module": "src/lib/ids.ts + src/lib/services.ts", "api": "POST /api/expenses", "tests": "acceptance 8, 9, 10-12", "status": "implemented", "evidence": "acceptance suite PASS; uniqueness constraint expenses.internal_id" },
+    { "id": "F-2", "description": "Receipt ledger with filters + CSV export + print-ready output", "module": "src/lib/services.ts (listExpenses, ledgerRows), src/components/finance/LedgerTab.tsx", "api": "GET /api/expenses, GET /api/reports/ledger", "tests": "acceptance 19, 20", "status": "implemented", "evidence": "browser-verified filters + CSV download" },
+    { "id": "F-3", "description": "Supplier registry incl. informal suppliers, never forcing invented details", "module": "src/app/api/suppliers", "api": "GET/POST /api/suppliers, PATCH /api/suppliers/{id}", "tests": "manual browser verification", "status": "implemented" },
+    { "id": "F-4", "description": "No-receipt flow: internal petty cash voucher prominently marked NOT A SUPPLIER TAX INVOICE", "module": "src/lib/print.ts (voucherHtml), src/components/worker/NewPurchase.tsx", "api": "GET /api/expenses/{id}/print/voucher", "tests": "acceptance 4", "status": "implemented", "evidence": "banner asserted in acceptance suite" },
+    { "id": "F-5", "description": "Incomplete/unclear receipt workflow demanding explanation", "module": "src/lib/services.ts (validateExpenseInput)", "api": "POST /api/expenses", "tests": "acceptance 6", "status": "implemented" },
+    { "id": "F-6", "description": "Evidence upload, SHA-256 dedupe, originals preserved, private storage, signed short-lived reads", "module": "src/lib/r2.ts, src/app/api/documents", "api": "POST /api/documents, GET /api/documents/{id}/download", "tests": "acceptance 10-12, 17", "status": "implemented" },
+    { "id": "F-7", "description": "Offline submission queue with idempotency and honest sync states", "module": "src/lib/offline.ts, src/components/worker", "api": "POST /api/expenses (idempotency_key, internal_id), X-RC-Source: sync", "tests": "browser offline E2E + acceptance 10-12", "status": "implemented", "evidence": "offline submit -> queue -> reconnect -> server record" },
+    { "id": "F-8", "description": "Distinct supervisor / finance / tax / physical workflows with attributed decisions", "module": "src/lib/services.ts (applyVerify/applyTax/applyPhysical)", "api": "POST /api/expenses/{id}/action", "tests": "acceptance 14-18/22", "status": "implemented" },
+    { "id": "F-9", "description": "Self-approval prevention", "module": "src/lib/services.ts", "api": "verify actions", "tests": "acceptance 16", "status": "implemented" },
+    { "id": "F-10", "description": "No silent deletes; void with reason; amendments audited", "module": "src/lib/services.ts (amendExpense), action void", "api": "PATCH /api/expenses/{id}, action=void", "tests": "acceptance 13", "status": "implemented" },
+    { "id": "F-11", "description": "Physical document tracker + filing index + cover sheet with QR", "module": "src/lib/print.ts (coverSheetHtml), finance forms", "api": "physical action, print/cover-sheet, reports/exceptions/missing_originals", "tests": "acceptance 14/15", "status": "implemented" },
+    { "id": "F-12", "description": "Monthly reports (11 registers) + audit pack", "module": "src/app/api/reports, src/components/finance/ReportsTab.tsx (JSZip)", "api": "/api/reports/*", "tests": "acceptance 20 + browser ZIP verification", "status": "implemented" },
+    { "id": "F-13", "description": "AI OCR/classification as suggestions with provenance", "module": "src/lib/ai.ts, ai_suggestions table", "api": "/api/ai/extract, /api/ai/suggest-category", "tests": "manual (provider-dependent)", "status": "implemented" },
+    { "id": "F-14", "description": "ZCode plugin: manifest per verified contract, MCP stdio proxy, skills, commands, extension view", "module": "plugin/", "api": "consumes /api/mcp", "tests": "stdio JSON-RPC E2E verified (16 tools)", "status": "implemented", "evidence": "docs/adr/ADR-003-zcode-integration.md" },
+    { "id": "F-15", "description": "RBAC + company scoping on all data access", "module": "src/lib/auth.ts", "api": "all endpoints", "tests": "acceptance 16, 17", "status": "implemented" },
+    { "id": "F-16", "description": "Retention + legal hold config", "module": "companies.retention_years, expenses.legal_hold", "api": "schema-level", "tests": "schema review", "status": "implemented" },
+    { "id": "F-17", "description": "Data residency within Ghana (Act 915 s.27)", "module": "deployment", "api": "-", "tests": "professional confirmation REQUIRED", "status": "blocked-gate", "blockers": ["ADR-002 professional sign-off"] },
+    { "id": "F-18", "description": "Android real-device E2E", "module": "PWA", "api": "-", "tests": "manual on physical device", "status": "outstanding" },
+    { "id": "F-19", "description": "Backup restore drill", "module": "ops", "api": "-", "tests": "RUNBOOK procedure (quarterly)", "status": "outstanding" }
+  ],
+  "milestones": {
+    "M0": "complete", "M1": "complete", "M2": "complete (device E2E outstanding)",
+    "M3": "complete", "M4": "implemented (ZCode desktop runtime verification outstanding)",
+    "M5": "partial (2 release gates open)"
+  }
+}

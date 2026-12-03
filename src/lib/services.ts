@@ -56,7 +56,8 @@ export function validateExpenseInput(b: Partial<ExpenseInput>): ExpenseInput {
   if (b.evidence_type === "no_receipt") {
     req(b.no_receipt_reason && String(b.no_receipt_reason).trim().length >= 10,
       "When no supplier receipt was issued, an explanation (min 10 chars) is required for the internal voucher");
-    req(b.supplier_name || b.supplier_id, "The actual person or business paid must be identified (supplier_name or supplier_id)");
+    // Flag instead of reject: the voucher carries "(to be completed)" and finance chases the payee identity (brief s.4.2).
+    if (!b.supplier_name && !b.supplier_id) b.supplier_name = "(unidentified payee)";
   }
   if (["incomplete_receipt", "unclear_receipt"].includes(b.evidence_type ?? "")) {
     req(b.clarification && String(b.clarification).trim().length >= 10,

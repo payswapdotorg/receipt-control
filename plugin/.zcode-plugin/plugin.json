@@ -1,0 +1,70 @@
+{
+  "name": "receipt-control",
+  "version": "1.0.0",
+  "description": "Receipt & Expense Control for Ghanaian construction companies: query the company receipt ledger, register purchases, run approval queues and generate GRA audit packs against the authoritative cloud backend.",
+  "description_i18n": {
+    "en-US": "Receipt & Expense Control: query the company ledger, register purchases, run approval queues and generate audit packs against the authoritative cloud backend.",
+    "zh-CN": "收据与费用管控：查询公司收据台账、登记采购、处理审批队列并生成审计包，数据以云端后端为唯一权威来源。"
+  },
+  "author": { "name": "PaySwap / Asante Ridge" },
+  "license": "Apache-2.0",
+  "skills": "skills",
+  "commands": "commands",
+  "mcpServers": {
+    "receipt-control": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${ZCODE_PLUGIN_ROOT}/mcp/server.mjs"],
+      "cwd": "${ZCODE_PROJECT_DIR}",
+      "env": {
+        "RECEIPT_API_URL": "${user_config.api_url}",
+        "RECEIPT_API_TOKEN": "${user_config.api_key}"
+      },
+      "isolation": "workspace"
+    }
+  },
+  "userConfig": {
+    "api_url": {
+      "type": "string",
+      "default": "https://receipt-control.vercel.app",
+      "description": "Base URL of the Receipt Control backend (PWA, dashboard and plugin share this API)."
+    },
+    "api_key": {
+      "type": "string",
+      "default": "",
+      "description": "MCP API key (rcmcp_...). Create one in the finance dashboard (API keys). Stored in the user's private plugin-secrets file, never in the repository."
+    }
+  },
+  "extension": {
+    "engines": { "zcode": "^1.0.0" },
+    "main": "./extension/main.js",
+    "activationEvents": ["onAvailable"],
+    "contributes": {
+      "commands": [
+        {
+          "id": "receipt-control.openDashboard",
+          "title": { "en-US": "Open Receipt Control dashboard", "zh-CN": "打开收据管控面板" }
+        },
+        {
+          "id": "receipt-control.pendingApprovals",
+          "title": { "en-US": "Show pending approvals", "zh-CN": "查看待审批事项" }
+        }
+      ],
+      "views": [
+        {
+          "id": "dashboard",
+          "title": { "en-US": "Receipt Control", "zh-CN": "收据管控" },
+          "icon": "receipt-text"
+        }
+      ]
+    }
+  },
+  "slots": {
+    "sidePane.launcher": [
+      { "id": "open-dashboard", "title": "Receipt Control", "icon": "receipt-text", "target": { "view": "dashboard" } }
+    ]
+  },
+  "security": {
+    "note": "Financial authorization lives on the backend. Every MCP/tool call is authorized against the API key owner's role and company. This plugin never stores financial records locally and never bypasses approval workflows."
+  }
+}
